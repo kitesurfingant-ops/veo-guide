@@ -147,11 +147,13 @@ button{font:inherit}
 <section class="band tasks"><div class="wrap">
  <h2>Jobs to do</h2>
  <p class="intro">Do them in this order the first time. Start each one from the main screen (the one in the picture). If the screen is blank, press any button and wait for the 9-to-0 countdown to finish.</p>
+ <div class="done-msg" id="dm" hidden><b>All set up.</b> Clock set, wet start on, metres and NORM mode. You only need to redo these after a battery change if the clock looks wrong. <button class="reset" id="ss">Show the steps</button></div>
+ <div id="jobs">
  <div class="tabs" role="tablist" id="tabs"></div>
  <div class="prog"><span id="pt">0 of 0 done</span><span class="bar"><i id="pb"></i></span><button class="all" id="ad">✓ All jobs done</button><button class="reset" id="rs">Clear ticks</button></div>
- <div class="done-msg" id="dm" hidden><b>All set up.</b> Clock set, wet start on, metres and NORM mode. You only need to redo these after a battery change if the clock looks wrong.</div>
  <ol class="steps" id="steps"></ol>
  <div class="tip" id="tip"></div>
+ </div>
 </div></section>
 
 <style>
@@ -305,7 +307,7 @@ const T=[
   tip:"NORM is normal scuba with decompression tracking. GAUG is depth and time only, with no safety maths, so avoid it. FREE is for freediving."}
 ];
 const K="veoGuide.v1";let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){st={}}
-let cur=T[0].id;try{const h=location.hash.slice(1);if(T.some(t=>t.id===h))cur=h}catch(e){}
+let cur=T[0].id,showSteps=false;try{const h=location.hash.slice(1);if(T.some(t=>t.id===h))cur=h}catch(e){}
 const tabs=document.getElementById("tabs"),list=document.getElementById("steps"),tip=document.getElementById("tip");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
@@ -317,10 +319,13 @@ function render(){
  const allDone=T.every(x=>x.steps.every((_,i)=>(st[x.id]||[])[i]));
  const ad=document.getElementById("ad");ad.classList.toggle("on",allDone);ad.textContent=allDone?"✓ All jobs done":"Mark all jobs done";
  document.getElementById("dm").hidden=!allDone;
+ document.getElementById("jobs").hidden=allDone&&!showSteps;
+ document.getElementById("ss").textContent=showSteps?"Hide the steps":"Show the steps";
  const n=d.filter(Boolean).length;document.getElementById("pt").textContent=`${n} of ${t.steps.length} done`;document.getElementById("pb").style.width=(100*n/t.steps.length)+"%";
 }
 tabs.addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;cur=b.dataset.id;try{history.replaceState(null,"","#"+cur)}catch(_){location.hash=cur}render()});
 list.addEventListener("click",e=>{const b=e.target.closest(".chk");if(!b)return;const d=st[cur]||(st[cur]=[]);d[b.dataset.i]=!d[b.dataset.i];save();render()});
+document.getElementById("ss").addEventListener("click",()=>{showSteps=!showSteps;render()});
 document.getElementById("rs").addEventListener("click",()=>{st[cur]=[];save();render()});
 document.getElementById("ad").addEventListener("click",()=>{const allDone=T.every(x=>x.steps.every((_,i)=>(st[x.id]||[])[i]));if(!allDone){T.forEach(x=>{st[x.id]=x.steps.map(()=>true)});save();render()}});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(T.some(t=>t.id===h)){cur=h;render()}});
